@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Kotoba Beton & Mortar (コンクリート・モルタル製品製造)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                        jp: ['Noto Sans JP', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slatebrand: {
+                            50: '#f4f7fa',
+                            100: '#e6edf4',
+                            200: '#cddae8',
+                            500: '#4a6b8c',
+                            600: '#385470',
+                            700: '#2b4259',
+                            800: '#1e3042',
+                            900: '#12202d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle animations & scrollbar */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-card {
+            animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .animate-correct {
+            animation: pulseSoft 0.25s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .animate-wrong {
+            animation: shake 0.25s ease-in-out;
+        }
+
+        /* Better tap feedback on mobile */
+        button {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Smooth custom toggle */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #385470;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #385470;
+        }
+    </style>
+</head>
+<body class="bg-slatebrand-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-slatebrand-200 selection:text-slatebrand-900">
+
+    <!-- Top Global Bar (Only visible on Home Screen) -->
+    <header id="home-header" class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slatebrand-700 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <i class="fa-solid fa-cubes-stacked text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slatebrand-900 leading-tight">Kotoba Beton & Mortar</h1>
+                    <p class="text-xs text-slate-500 font-jp">コンクリート・モルタル製品製造</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="hidden sm:flex items-center gap-3 text-xs font-medium bg-slatebrand-50 border border-slate-200 rounded-xl px-3 py-2">
+                    <div class="flex items-center gap-1.5 text-emerald-700">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Dikuasai: <strong id="global-mastered">0</strong>/<span id="global-total">0</span></span>
+                    </div>
+                    <span class="text-slate-300">|</span>
+                    <div class="flex items-center gap-1.5 text-amber-600">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>Best Streak: <strong id="global-best-streak">0</strong></span>
+                    </div>
+                </div>
+                <button onclick="openResetModal()" title="Reset Progres" class="p-2.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ==================== VIEW 1: HOME / CATEGORY MENU ==================== -->
+        <section id="view-home" class="space-y-6 animate-card">
+            
+            <!-- Mobile Stats Banner -->
+            <div class="sm:hidden grid grid-cols-2 gap-3">
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-medium">Dikuasai</p>
+                        <p class="text-sm font-bold text-slate-800"><span id="mobile-mastered">0</span>/<span id="mobile-total">0</span></p>
+                    </div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3 shadow-sm">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] text-slate-500 font-medium">Best Streak</p>
+                        <p class="text-sm font-bold text-slate-800" id="mobile-best-streak">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Card -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="fa-solid fa-sliders text-slatebrand-600"></i>
+                    <h2 class="font-bold text-slatebrand-900 text-sm sm:text-base">Pengaturan Mode Kuis</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Arah Soal -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Arah Soal</label>
+                        <select id="setting-direction" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slatebrand-500 transition">
+                            <option value="jp-id">Jepang → Indonesia</option>
+                            <option value="id-jp">Indonesia → Jepang</option>
+                        </select>
+                    </div>
+
+                    <!-- Mode Sesi -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jumlah / Mode Soal</label>
+                        <select id="setting-mode" onchange="saveSettings()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-slatebrand-500 transition">
+                            <option value="endless">Ulangi Terus (Endless Loop)</option>
+                            <option value="10">Sesi 10 Soal</option>
+                            <option value="20">Sesi 20 Soal</option>
+                            <option value="all">Semua Soal (1 Putaran)</option>
+                        </select>
+                    </div>
+
+                    <!-- Toggle Hiragana -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Bantuan Baca</label>
+                        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer hover:bg-slate-100 transition">
+                            <span class="text-sm font-medium text-slate-700">Tampilkan Hiragana</span>
+                            <input type="checkbox" id="setting-furigana" onchange="saveSettings()" class="w-4 h-4 accent-slatebrand-600 rounded">
+                        </label>
+                    </div>
+
+                    <!-- Toggle Auto-Next -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Alur Jawaban</label>
+                        <label class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 cursor-pointer hover:bg-slate-100 transition">
+                            <span class="text-sm font-medium text-slate-700">Lanjut Otomatis (Benar)</span>
+                            <input type="checkbox" id="setting-autonext" onchange="saveSettings()" class="w-4 h-4 accent-slatebrand-600 rounded">
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Banners: All Categories & Wrong Review -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <button onclick="startQuiz('ALL')" class="group relative overflow-hidden bg-slatebrand-700 hover:bg-slatebrand-800 text-white rounded-2xl p-5 text-left shadow-md transition-all duration-200 active:scale-[0.99]">
+                    <div class="absolute right-[-15px] top-[-15px] w-28 h-28 bg-white/10 rounded-full blur-xl group-hover:scale-125 transition-transform"></div>
+                    <div class="flex items-center justify-between relative z-10">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full">
+                                <i class="fa-solid fa-shuffle"></i> Campuran
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-bold pt-1">Semua Kategori (Acak)</h3>
+                            <p class="text-xs sm:text-sm text-slatebrand-100">Latih seluruh kotoba dari 11 kategori sekaligus.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0 ml-4 group-hover:translate-x-1 transition-transform">
+                            <i class="fa-solid fa-play text-xl"></i>
+                        </div>
+                    </div>
+                </button>
+
+                <button id="btn-review-wrong" onclick="startQuiz('WRONG')" class="group relative overflow-hidden bg-white hover:bg-rose-50/70 border-2 border-rose-200 text-slate-800 rounded-2xl p-5 text-left shadow-sm transition-all duration-200 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed">
+                    <div class="flex items-center justify-between">
+                        <div class="space-y-1">
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full">
+                                <i class="fa-solid fa-repeat"></i> Mode Review
+                            </span>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 pt-1">Latih Soal yang Salah</h3>
+                            <p class="text-xs sm:text-sm text-slate-500" id="wrong-count-desc">Ada <strong class="text-rose-600" id="wrong-count-badge">0</strong> kotoba yang perlu diulang.</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 ml-4">
+                            <i class="fa-solid fa-dumbbell text-xl"></i>
+                        </div>
+                    </div>
+                </button>
+            </div>
+
+            <!-- 11 Categories Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-3 px-1">
+                    <h2 class="font-bold text-slatebrand-900 text-sm sm:text-base">Pilih Kategori Materi (11)</h2>
+                    <span class="text-xs text-slate-500">Klik kartu untuk mulai kuis</span>
+                </div>
+                <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: QUIZ INTERFACE ==================== -->
+        <section id="view-quiz" class="hidden max-w-2xl mx-auto space-y-5">
+            
+            <!-- Quiz Header -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="confirmExitQuiz()" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slatebrand-800 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl transition">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                        <span>Kembali</span>
+                    </button>
+
+                    <div class="text-center flex-1 min-w-0 px-2">
+                        <h2 id="quiz-category-title" class="text-sm font-bold text-slatebrand-900 truncate font-jp">Kategori</h2>
+                        <p id="quiz-mode-subtitle" class="text-[11px] text-slate-500 font-medium">Mode Soal</p>
+                    </div>
+
+                    <button id="btn-toggle-furigana" onclick="toggleFuriganaInQuiz()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition">
+                        <span class="font-jp">あ</span>
+                        <span class="hidden sm:inline">Hiragana</span>
+                    </button>
+                </div>
+
+                <!-- Score & Streak Row -->
+                <div class="flex items-center justify-between text-xs font-semibold pt-1 border-t border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <span class="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-check"></i> <span id="score-correct">0</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-rose-700 bg-rose-50 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-xmark"></i> <span id="score-wrong">0</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg" title="Jawaban Benar Beruntun">
+                            <i class="fa-solid fa-fire"></i> <span id="score-streak">0</span>
+                        </span>
+                    </div>
+                    <span id="quiz-progress-text" class="text-slate-500 font-medium">Soal 1 / 10</span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-slatebrand-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-4 animate-card">
+                
+                <!-- Top Badges -->
+                <div class="flex items-center justify-center gap-2 flex-wrap">
+                    <span id="q-badge-category" class="text-[11px] font-semibold text-slatebrand-700 bg-slatebrand-50 border border-slatebrand-200 px-2.5 py-1 rounded-full font-jp">安全衛生</span>
+                    <span id="q-badge-level" class="text-[11px] font-bold text-slate-600 bg-slate-100 px-2 py-1 rounded-full">Level A</span>
+                    <span id="q-badge-direction" class="text-[11px] font-medium text-slate-500 bg-slate-50 px-2.5 py-1 rounded-full">JP → ID</span>
+                </div>
+
+                <!-- Main Question Prompt -->
+                <div class="py-4 sm:py-6 space-y-2">
+                    <p id="q-furigana" class="text-sm sm:text-base font-medium text-slatebrand-600 font-jp min-h-[24px] transition-opacity duration-200"></p>
+                    <div id="q-main-text" class="text-3xl sm:text-4xl font-bold text-slate-900 font-jp leading-snug break-words"></div>
+                </div>
+
+                <!-- Utility Buttons: Show Reading & Audio -->
+                <div class="flex items-center justify-center gap-2.5 pt-1">
+                    <button id="btn-audio" onclick="speakCurrentWord()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slatebrand-700 bg-slatebrand-50 hover:bg-slatebrand-100 border border-slatebrand-200 px-4 py-2 rounded-xl transition active:scale-95">
+                        <i class="fa-solid fa-volume-high"></i>
+                        <span>Dengarkan (S)</span>
+                    </button>
+                    <button id="btn-peek-reading" onclick="peekReading()" class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-xl transition active:scale-95">
+                        <i class="fa-regular fa-eye"></i>
+                        <span>Cara Baca (H)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Options Grid (A/B/C/D) -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Feedback & Next Bar -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border transition-all animate-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div id="feedback-title" class="flex items-center gap-2 font-bold text-base"></div>
+                        <div id="feedback-detail" class="text-sm text-slate-700 font-jp"></div>
+                    </div>
+                    <button id="btn-next" onclick="nextQuestion()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slatebrand-700 hover:bg-slatebrand-800 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition active:scale-95 shrink-0">
+                        <span>Lanjut Soal</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Keyboard Shortcut Hint (Desktop only) -->
+            <p class="hidden sm:block text-center text-[11px] text-slate-400">
+                Pintasan keyboard: <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono">1-4</kbd> atau <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono">A-D</kbd> pilih jawaban &bull; 
+                <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono">Enter</kbd>/<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono">Spasi</kbd> lanjut &bull; 
+                <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono">S</kbd> suara &bull; 
+                <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded font-mono">H</kbd> hiragana
+            </p>
+        </section>
+
+        <!-- ==================== VIEW 3: RESULTS SCREEN ==================== -->
+        <section id="view-result" class="hidden max-w-2xl mx-auto space-y-6 animate-card">
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm text-center space-y-5">
+                <div id="result-icon-wrap" class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-slatebrand-900">Sesi Selesai!</h2>
+                    <p id="result-subtitle" class="text-sm text-slate-500 mt-1">Kerja bagus dalam menghafal kotoba.</p>
+                </div>
+
+                <!-- Score Summary Grid -->
+                <div class="grid grid-cols-3 gap-3 max-w-md mx-auto pt-2">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+                        <p class="text-[11px] font-semibold text-slate-500 uppercase">Akurasi</p>
+                        <p id="res-accuracy" class="text-2xl font-extrabold text-slatebrand-700 mt-0.5">0%</p>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+                        <p class="text-[11px] font-semibold text-emerald-700 uppercase">Benar</p>
+                        <p id="res-correct" class="text-2xl font-extrabold text-emerald-700 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3">
+                        <p class="text-[11px] font-semibold text-rose-700 uppercase">Salah</p>
+                        <p id="res-wrong" class="text-2xl font-extrabold text-rose-700 mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+                    <button onclick="retryCurrentCategory()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slatebrand-700 hover:bg-slatebrand-800 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition active:scale-95">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>Ulangi Kategori Ini</span>
+                    </button>
+                    <button id="btn-result-wrong" onclick="startQuiz('WRONG')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition active:scale-95">
+                        <i class="fa-solid fa-dumbbell"></i>
+                        <span>Latih Soal Salah</span>
+                    </button>
+                    <button onclick="goHome()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-6 py-3 rounded-xl transition active:scale-95">
+                        <i class="fa-solid fa-house"></i>
+                        <span>Pilih Kategori</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- List of Wrong Words from This Session -->
+            <div id="result-wrong-section" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+                <h3 class="font-bold text-slatebrand-900 flex items-center gap-2 text-sm sm:text-base">
+                    <i class="fa-solid fa-circle-exclamation text-rose-500"></i>
+                    <span>Daftar Kotoba yang Perlu Diulang</span>
+                </h3>
+                <div id="result-wrong-list" class="divide-y divide-slate-100">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Modal for Reset Confirmation (No native confirm/alert) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 animate-card">
+            <div class="flex items-center gap-3 text-rose-600">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">Reset Semua Progres?</h3>
+            </div>
+            <p class="text-sm text-slate-600">Semua riwayat kata yang dikuasai, daftar soal salah, dan rekor streak terbaik akan dihapus permanen dari browser ini.</p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Batal</button>
+                <button onclick="executeResetProgress()" class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exit Quiz Modal -->
+    <div id="exit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4 animate-card">
+            <div class="flex items-center gap-3 text-slatebrand-700">
+                <div class="w-10 h-10 rounded-xl bg-slatebrand-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-door-open"></i>
+                </div>
+                <h3 class="font-bold text-slate-900 text-lg">Keluar dari Kuis?</h3>
+            </div>
+            <p class="text-sm text-slate-600">Anda sudah menjawab <strong id="exit-answered-count">0</strong> soal. Apakah Anda ingin melihat ringkasan hasil sesi ini atau langsung kembali ke menu utama?</p>
+            <div class="flex flex-col sm:flex-row items-center justify-end gap-2 pt-2">
+                <button onclick="closeExitModal()" class="w-full sm:w-auto px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Lanjut Kuis</button>
+                <button onclick="closeExitModal(); showResults();" class="w-full sm:w-auto px-4 py-2 text-sm font-semibold bg-slatebrand-700 hover:bg-slatebrand-800 text-white rounded-xl transition">Lihat Hasil</button>
+                <button onclick="closeExitModal(); goHome();" class="w-full sm:w-auto px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition">Ke Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+        <i class="fa-solid fa-circle-info text-slatebrand-200"></i>
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script>
+        // 1. CATEGORY METADATA (11 Categories matching document)
+        const categoryMeta = [
+            { id: "安全衛生", label: "K3 & Keselamatan", icon: "fa-helmet-safety", color: "bg-amber-50 text-amber-600 border-amber-200" },
+            { id: "製品・原材料", label: "Produk & Bahan Baku", icon: "fa-cubes", color: "bg-sky-50 text-sky-600 border-sky-200" },
+            { id: "配合・計量・混練", label: "Komposisi & Pencampuran", icon: "fa-scale-balanced", color: "bg-indigo-50 text-indigo-600 border-indigo-200" },
+            { id: "機械・設備・工具", label: "Mesin & Perkakas", icon: "fa-gears", color: "bg-slate-100 text-slate-700 border-slate-200" },
+            { id: "型枠・成形・仕上げ", label: "Cetakan & Finishing", icon: "fa-layer-group", color: "bg-cyan-50 text-cyan-700 border-cyan-200" },
+            { id: "養生・硬化・脱型", label: "Curing & Pengerasan", icon: "fa-temperature-three-quarters", color: "bg-teal-50 text-teal-600 border-teal-200" },
+            { id: "測定・図面・品質", label: "Pengukuran & Kualitas", icon: "fa-ruler-combined", color: "bg-blue-50 text-blue-600 border-blue-200" },
+            { id: "材料試験・品質管理", label: "Uji Material & QC", icon: "fa-flask-vial", color: "bg-violet-50 text-violet-600 border-violet-200" },
+            { id: "保全・生産・運搬", label: "Perawatan & Logistik", icon: "fa-truck-ramp-box", color: "bg-emerald-50 text-emerald-600 border-emerald-200" },
+            { id: "動詞・現場指示", label: "Kata Kerja & Instruksi", icon: "fa-hand-pointer", color: "bg-orange-50 text-orange-600 border-orange-200" },
+            { id: "安全・作業指示文", label: "Kalimat Instruksi Kerja", icon: "fa-bullhorn", color: "bg-rose-50 text-rose-600 border-rose-200" }
+        ];
+
+        // 2. COMPLETE VOCABULARY DATASET (vocabData)
+        const rawData = [
+            // Kategori: 安全衛生
+            ["安全衛生", "安全", "あんぜん", "Keselamatan", "A"],
+            ["安全衛生", "危険", "きけん", "Bahaya", "A"],
+            ["安全衛生", "注意", "ちゅうい", "Perhatian/hati-hati", "A"],
+            ["安全衛生", "禁止", "きんし", "Larangan", "A"],
+            ["安全衛生", "安全衛生", "あんぜんえいせい", "Keselamatan dan kesehatan kerja (K3)", "A"],
+            ["安全衛生", "保護具", "ほごぐ", "Alat pelindung diri (APD)", "A"],
+            ["安全衛生", "保護メガネ", "ほごめがね", "Kacamata pelindung", "A"],
+            ["安全衛生", "安全靴", "あんぜんぐつ", "Sepatu keselamatan", "A"],
+            ["安全衛生", "耳栓", "みみせん", "Penyumbat telinga", "A"],
+            ["安全衛生", "防じんマスク", "ぼうじんますく", "Masker pelindung debu", "A"],
+            ["安全衛生", "巻き込まれ", "まきこまれ", "Tersangkut dan tertarik bagian berputar", "A"],
+            ["安全衛生", "挟まれ", "はさまれ", "Terjepit", "A"],
+            ["安全衛生", "感電", "かんでん", "Tersengat listrik", "A"],
+            ["安全衛生", "転倒", "てんとう", "Terjatuh", "A"],
+            ["安全衛生", "ヒヤリハット", "ひやりはっと", "Kejadian nyaris celaka", "A"],
+            ["安全衛生", "非常停止ボタン", "ひじょうていしぼたん", "Tombol penghenti darurat", "A"],
+            ["安全衛生", "立入禁止", "たちいりきんし", "Dilarang masuk", "A"],
+            ["安全衛生", "電源遮断", "でんげんしゃだん", "Pemutusan sumber listrik", "A"],
+            ["安全衛生", "応急処置", "おうきゅうしょち", "Pertolongan pertama", "A"],
+            ["安全衛生", "消火器", "しょうかき", "Alat pemadam api ringan (APAR)", "A"],
+            ["安全衛生", "指差呼称", "ゆびさしこしょう", "Menunjuk dan menyebutkan untuk memastikan", "A"],
+            ["安全衛生", "耐アルカリ手袋", "たいあるかりてぶくろ", "Sarung tangan tahan alkali", "A"],
+            ["安全衛生", "粉じん", "ふんじん", "Debu", "A"],
+            ["安全衛生", "洗眼設備", "せんがんせつび", "Fasilitas pencuci mata", "A"],
+            ["安全衛生", "換気", "かんき", "Ventilasi", "A"],
+            ["安全衛生", "騒音", "そうおん", "Kebisingan", "A"],
+            ["安全衛生", "玉掛け", "たまかけ", "Pemasangan sling untuk pengangkatan", "A"],
+            ["安全衛生", "熱中症", "ねっちゅうしょう", "Gangguan akibat panas (heatstroke)", "A"],
+
+            // Kategori: 製品・原材料
+            ["製品・原材料", "モルタル", "もるたる", "Mortar / adukan semen", "A"],
+            ["製品・原材料", "セメント", "せめんと", "Semen", "A"],
+            ["製品・原材料", "生コンクリート", "なまこんくりーと", "Beton segar (ready-mix)", "A"],
+            ["製品・原材料", "原材料", "げんざいりょう", "Bahan baku", "A"],
+            ["製品・原材料", "細骨材", "さいこつざい", "Agregat halus", "A"],
+            ["製品・原材料", "粗骨材", "そこつざい", "Agregat kasar", "A"],
+            ["製品・原材料", "砂利", "じゃり", "Kerikil", "A"],
+            ["製品・原材料", "砕石", "さいせき", "Batu pecah", "A"],
+            ["製品・原材料", "練混ぜ水", "ねりまぜみず", "Air pencampur", "A"],
+            ["製品・原材料", "回収水", "かいしゅうすい", "Air hasil pemulihan", "A"],
+            ["製品・原材料", "早強セメント", "そうきょうせめんと", "Semen berkekuatan awal tinggi", "A"],
+            ["製品・原材料", "混和剤", "こんわざい", "Admixture / bahan tambah kimia", "A"],
+            ["製品・原材料", "減水剤", "げんすいざい", "Bahan pengurang air", "A"],
+            ["製品・原材料", "硬化促進剤", "こうかそくしんざい", "Bahan pemercepat pengerasan", "A"],
+            ["製品・原材料", "凝結遅延剤", "ぎょうけつちえんざい", "Bahan penghambat pengikatan", "A"],
+            ["製品・原材料", "顔料", "がんりょう", "Pigmen / pewarna", "A"],
+            ["製品・原材料", "補強繊維", "ほきょうせんい", "Serat penguat", "A"],
+            ["製品・原材料", "プレキャスト製品", "ぷれきゃすとせいひん", "Produk pracetak", "A"],
+            ["製品・原材料", "鉄筋", "てっきん", "Baja tulangan", "A"],
+            ["製品・原材料", "埋込金具", "うめこみかなぐ", "Komponen logam tertanam", "A"],
+
+            // Kategori: 配合・計量・混練
+            ["配合・計量・混練", "配合", "はいごう", "Komposisi campuran", "A"],
+            ["配合・計量・混練", "配合表", "はいごうひょう", "Tabel komposisi campuran", "A"],
+            ["配合・計量・混練", "水セメント比", "みずせめんとひ", "Rasio air terhadap semen (w/c)", "A"],
+            ["配合・計量・混練", "計量", "けいりょう", "Penimbangan / pengukuran", "A"],
+            ["配合・計量・混練", "設定重量", "せっていじゅうりょう", "Berat yang ditetapkan", "A"],
+            ["配合・計量・混練", "実重量", "じつじゅうりょう", "Berat aktual", "A"],
+            ["配合・計量・混練", "風袋引き", "ふうたいびき", "Pengurangan berat wadah (tare)", "A"],
+            ["配合・計量・混練", "計量誤差", "けいりょうごさ", "Kesalahan penimbangan", "A"],
+            ["配合・計量・混練", "含水率", "がんすいりつ", "Kadar air", "A"],
+            ["配合・計量・混練", "表面水率", "ひょうめんすいりつ", "Kadar air permukaan agregat", "A"],
+            ["配合・計量・混練", "吸水率", "きゅうすいりつ", "Persentase penyerapan air", "A"],
+            ["配合・計量・混練", "投入順序", "とうにゅうじゅんじょ", "Urutan memasukkan bahan", "A"],
+            ["配合・計量・混練", "混練", "こんれん", "Pencampuran adukan", "A"],
+            ["配合・計量・混練", "空練り", "からねり", "Pencampuran bahan kering", "A"],
+            ["配合・計量・混練", "本練り", "ほんねり", "Pencampuran utama", "A"],
+            ["配合・計量・混練", "練混ぜ時間", "ねりまぜじかん", "Waktu pencampuran", "A"],
+            ["配合・計量・混練", "加水", "かすい", "Penambahan air", "A"],
+            ["配合・計量・混練", "均一", "きんいつ", "Seragam / homogen", "A"],
+            ["配合・計量・混練", "混ぜむら", "まぜむら", "Campuran tidak merata", "A"],
+            ["配合・計量・混練", "材料分離", "ざいりょうぶんり", "Segregasi bahan", "A"],
+            ["配合・計量・混練", "ブリーディング", "ぶりーでぃんぐ", "Pemisahan air ke permukaan (bleeding)", "A"],
+            ["配合・計量・混練", "可使時間", "かしじかん", "Waktu adukan masih dapat digunakan", "A"],
+
+            // Kategori: 機械・設備・工具
+            ["機械・設備・工具", "ミキサー", "みきさー", "Mesin pengaduk", "A"],
+            ["機械・設備・工具", "バッチャープラント", "ばっちゃーぷらんと", "Instalasi penakaran dan pencampuran", "A"],
+            ["機械・設備・工具", "セメントサイロ", "せめんとさいろ", "Silo semen", "A"],
+            ["機械・設備・工具", "骨材ホッパー", "こつざいほっぱー", "Hopper agregat", "A"],
+            ["機械・設備・工具", "ベルトコンベヤ", "べるとこんべや", "Konveyor sabuk", "A"],
+            ["機械・設備・工具", "投入口", "とうにゅうぐち", "Lubang pengisian", "A"],
+            ["機械・設備・工具", "排出口", "はいしゅつぐち", "Lubang pengeluaran", "A"],
+            ["機械・設備・工具", "攪拌羽根", "かくはんばね", "Bilah pengaduk", "A"],
+            ["機械・設備・工具", "流量計", "りゅうりょうけい", "Pengukur laju aliran", "A"],
+            ["機械・設備・工具", "集じん機", "しゅうじんき", "Alat pengumpul debu", "A"],
+            ["機械・設備・工具", "振動ふるい", "しんどうふるい", "Ayakan getar", "A"],
+            ["機械・設備・工具", "バイブレーター", "ばいぶれーたー", "Alat penggetar", "A"],
+            ["機械・設備・工具", "操作盤", "そうさばん", "Panel operasi", "A"],
+            ["機械・設備・工具", "高圧洗浄機", "こうあつせんじょうき", "Mesin pencuci bertekanan tinggi", "A"],
+            ["機械・設備・工具", "一輪車", "いちりんしゃ", "Gerobak dorong satu roda", "A"],
+            ["機械・設備・工具", "金ごて", "かなごて", "Roskam baja", "A"],
+            ["機械・設備・工具", "六角レンチ", "ろっかくれんち", "Kunci L", "A"],
+            ["機械・設備・工具", "治具", "じぐ", "Jig / alat bantu pemosisian", "A"],
+
+            // Kategori: 型枠・成形・仕上げ
+            ["型枠・成形・仕上げ", "型枠", "かたわく", "Cetakan / bekisting", "A"],
+            ["型枠・成形・仕上げ", "金型", "かながた", "Cetakan logam", "A"],
+            ["型枠・成形・仕上げ", "型枠組立", "かたわくくみたて", "Perakitan cetakan", "A"],
+            ["型枠・成形・仕上げ", "離型剤", "りけいざい", "Bahan pelepas cetakan", "A"],
+            ["型枠・成形・仕上げ", "塗布", "とふ", "Pengolesan / aplikasi", "A"],
+            ["型枠・成形・仕上げ", "締付け", "しめつけ", "Pengencangan", "A"],
+            ["型枠・成形・仕上げ", "配筋", "はいきん", "Penataan tulangan", "A"],
+            ["型枠・成形・仕上げ", "かぶり厚さ", "かぶりあつさ", "Ketebalan selimut beton", "A"],
+            ["型枠・成形・仕上げ", "打設", "だせつ", "Pengecoran", "A"],
+            ["型枠・成形・仕上げ", "充填不足", "じゅうてんぶそく", "Pengisian tidak penuh", "A"],
+            ["型枠・成形・仕上げ", "締固め", "しめかため", "Pemadatan", "A"],
+            ["型枠・成形・仕上げ", "即時脱型", "そくじだっけい", "Pelepasan cetakan segera", "A"],
+            ["型枠・成形・仕上げ", "空隙", "くうげき", "Rongga / pori", "A"],
+            ["型枠・成形・仕上げ", "気泡", "きほう", "Gelembung udara", "A"],
+            ["型枠・成形・仕上げ", "均し", "ならし", "Perataan", "A"],
+            ["型枠・成形・仕上げ", "面取り", "めんとり", "Pembentukan sisi serong (chamfer)", "A"],
+            ["型枠・成形・仕上げ", "バリ取り", "ばりとり", "Penghilangan sirip / sisa cetakan", "A"],
+            ["型枠・成形・仕上げ", "補修", "ほしゅう", "Perbaikan", "A"],
+            ["型枠・成形・仕上げ", "研磨", "けんま", "Pemolesan / penghalusan", "A"],
+            ["型枠・成形・仕上げ", "撥水処理", "はっすいしょり", "Perlakuan penolak air", "A"],
+
+            // Kategori: 養生・硬化・脱型
+            ["養生・硬化・脱型", "養生", "ようじょう", "Perawatan pengerasan (curing)", "A"],
+            ["養生・硬化・脱型", "初期養生", "しょきようじょう", "Perawatan pengerasan awal", "A"],
+            ["養生・硬化・脱型", "湿潤養生", "しつじゅんようじょう", "Curing dalam kondisi lembap", "A"],
+            ["養生・硬化・脱型", "蒸気養生", "じょうきようじょう", "Curing dengan uap", "A"],
+            ["養生・硬化・脱型", "養生室", "ようじょうしつ", "Ruang curing", "A"],
+            ["養生・硬化・脱型", "昇温", "しょうおん", "Penaikan suhu", "A"],
+            ["養生・硬化・脱型", "降温", "こうおん", "Penurunan suhu", "A"],
+            ["養生・硬化・脱型", "保温", "ほおん", "Menjaga suhu", "A"],
+            ["養生・硬化・脱型", "保湿", "ほしつ", "Menjaga kelembapan", "A"],
+            ["養生・硬化・脱型", "水和反応", "すいわはんのう", "Reaksi hidrasi semen", "A"],
+            ["養生・硬化・脱型", "凝結", "ぎょうけつ", "Pengikatan (setting)", "A"],
+            ["養生・硬化・脱型", "始発", "しはつ", "Awal pengikatan", "A"],
+            ["養生・硬化・脱型", "硬化不足", "こうかぶそく", "Pengerasan tidak cukup", "A"],
+            ["養生・硬化・脱型", "脱型", "だっけい", "Pelepasan dari cetakan", "A"],
+            ["養生・硬化・脱型", "脱型強度", "だっけいきょうど", "Kekuatan saat pelepasan cetakan", "A"],
+            ["養生・硬化・脱型", "乾燥収縮", "かんそうしゅうしゅく", "Penyusutan akibat pengeringan", "A"],
+            ["養生・硬化・脱型", "材齢", "ざいれい", "Umur mortar / beton setelah pencampuran", "A"],
+
+            // Kategori: 測定・図面・品質
+            ["測定・図面・品質", "図面", "ずめん", "Gambar teknik", "A"],
+            ["測定・図面・品質", "断面図", "だんめんず", "Gambar potongan", "A"],
+            ["測定・図面・品質", "寸法", "すんぽう", "Dimensi / ukuran", "A"],
+            ["測定・図面・品質", "直径", "ちょっけい", "Diameter", "A"],
+            ["測定・図面・品質", "半径", "はんけい", "Radius", "A"],
+            ["測定・図面・品質", "公差", "こうさ", "Toleransi", "A"],
+            ["測定・図面・品質", "平面度", "へいめんど", "Kerataan", "A"],
+            ["測定・図面・品質", "直角度", "ちょっかくど", "Ketegaklurusan", "A"],
+            ["測定・図面・品質", "ノギス", "のぎす", "Jangka sorong", "A"],
+            ["測定・図面・品質", "マイクロメータ", "まいくろめーた", "Mikrometer", "A"],
+            ["測定・図面・品質", "隙間ゲージ", "すきまげーじ", "Feeler gauge", "A"],
+            ["測定・図面・品質", "校正", "こうせい", "Kalibrasi", "A"],
+            ["測定・図面・品質", "外観検査", "がいかんけんさ", "Inspeksi visual", "A"],
+            ["測定・図面・品質", "抜取検査", "ぬきとりけんさ", "Inspeksi sampel", "A"],
+            ["測定・図面・品質", "全数検査", "ぜんすうけんさ", "Inspeksi seluruh produk", "A"],
+            ["測定・図面・品質", "合格", "ごうかく", "Lulus / sesuai", "A"],
+            ["測定・図面・品質", "不良品", "ふりょうひん", "Produk cacat", "A"],
+            ["測定・図面・品質", "規格外", "きかくがい", "Di luar spesifikasi", "A"],
+            ["測定・図面・品質", "ばらつき", "ばらつき", "Variasi", "A"],
+            ["測定・図面・品質", "打痕", "だこん", "Bekas benturan", "A"],
+            ["測定・図面・品質", "ひび割れ", "ひびわれ", "Retak", "A"],
+            ["測定・図面・品質", "ジャンカ", "じゃんか", "Rongga keropos (honeycomb)", "A"],
+            ["測定・図面・品質", "剥離", "はくり", "Pengelupasan", "A"],
+            ["測定・図面・品質", "白華", "はっか", "Endapan putih (efflorescence)", "A"],
+            ["測定・図面・品質", "合否判定", "ごうひはんてい", "Penentuan lulus atau tidak", "A"],
+
+            // Kategori: 材料試験・品質管理
+            ["材料試験・品質管理", "供試体", "きょうしたい", "Spesimen uji", "B"],
+            ["材料試験・品質管理", "採取", "さいしゅ", "Pengambilan sampel", "B"],
+            ["材料試験・品質管理", "圧縮強度", "あっしゅくきょうど", "Kuat tekan", "B"],
+            ["材料試験・品質管理", "曲げ強度", "まげきょうど", "Kuat lentur", "B"],
+            ["材料試験・品質管理", "引張強度", "ひっぱりきょうど", "Kuat tarik", "B"],
+            ["材料試験・品質管理", "付着強度", "ふちゃくきょうど", "Kuat lekat", "B"],
+            ["材料試験・品質管理", "破壊荷重", "はかいかじゅう", "Beban saat runtuh", "B"],
+            ["材料試験・品質管理", "フロー値", "ふろーち", "Nilai sebar mortar (flow)", "B"],
+            ["材料試験・品質管理", "スランプ試験", "すらんぷしけん", "Uji slump beton", "B"],
+            ["材料試験・品質管理", "空気量", "くうきりょう", "Kadar udara", "B"],
+            ["材料試験・品質管理", "透水性", "とうすいせい", "Permeabilitas air", "B"],
+            ["材料試験・品質管理", "耐久性", "たいきゅうせい", "Durabilitas / ketahanan", "B"],
+            ["材料試験・品質管理", "凍害", "とうがい", "Kerusakan akibat pembekuan", "B"],
+            ["材料試験・品質管理", "塩害", "えんがい", "Kerusakan akibat klorida", "B"],
+            ["材料試験・品質管理", "中性化", "ちゅうせいか", "Karbonasi beton / mortar", "B"],
+            ["材料試験・品質管理", "管理限界", "かんりげんかい", "Batas kendali", "B"],
+            ["材料試験・品質管理", "トレーサビリティ", "とれーさびりてい", "Ketertelusuran", "B"],
+
+            // Kategori: 保全・生産・運搬
+            ["保全・生産・運搬", "始業点検", "しぎょうてんけん", "Pemeriksaan sebelum mulai kerja", "B"],
+            ["保全・生産・運搬", "定期点検", "ていきてんけん", "Pemeriksaan berkala", "B"],
+            ["保全・生産・運搬", "給油", "きゅうゆ", "Pemberian minyak pelumas", "B"],
+            ["保全・生産・運搬", "異音", "いおん", "Suara tidak normal", "B"],
+            ["保全・生産・運搬", "過熱", "かねつ", "Panas berlebihan", "B"],
+            ["保全・生産・運搬", "故障", "こしょう", "Kerusakan mesin", "B"],
+            ["保全・生産・運搬", "作業標準書", "さぎょうひょうじゅんしょ", "Standar prosedur kerja", "B"],
+            ["保全・生産・運搬", "在庫", "ざいこ", "Persediaan", "B"],
+            ["保全・生産・運搬", "作業日報", "さぎょうにっぽう", "Laporan kerja harian", "B"],
+            ["保全・生産・運搬", "梱包", "こんぽう", "Pengemasan", "B"],
+            ["保全・生産・運搬", "先入れ先出し", "さきいれさきだし", "Masuk pertama keluar pertama (FIFO)", "B"],
+            ["保全・生産・運搬", "異常停止", "いじょうていし", "Berhenti karena gangguan", "B"],
+            ["保全・生産・運搬", "汚泥", "おでい", "Lumpur limbah", "B"],
+            ["保全・生産・運搬", "残コン", "ざんこん", "Sisa beton segar", "B"],
+            ["保全・生産・運搬", "分別", "ぶんべつ", "Pemilahan", "B"],
+            ["保全・生産・運搬", "荷崩れ", "にくずれ", "Tumpukan muatan roboh", "B"],
+            ["保全・生産・運搬", "フォークリフト", "ふぉーくりふと", "Forklift", "B"],
+            ["保全・生産・運搬", "結束バンド", "けっそくばんど", "Tali pengikat", "B"],
+            ["保全・生産・運搬", "出荷", "しゅっか", "Pengiriman produk", "B"],
+
+            // Kategori: 動詞・現場指示
+            ["動詞・現場指示", "測る", "はかる", "Mengukur", "A"],
+            ["動詞・現場指示", "止める", "とめる", "Menghentikan", "A"],
+            ["動詞・現場指示", "締める", "しめる", "Mengencangkan", "A"],
+            ["動詞・現場指示", "緩める", "ゆるめる", "Mengendurkan", "A"],
+            ["動詞・現場指示", "取り付ける", "とりつける", "Memasang", "A"],
+            ["動詞・現場指示", "取り外す", "とりはずす", "Melepas", "A"],
+            ["動詞・現場指示", "確認する", "かくにんする", "Memastikan", "A"],
+            ["動詞・現場指示", "調整する", "ちょうせいする", "Menyetel", "A"],
+            ["動詞・現場指示", "記録する", "きろくする", "Mencatat", "A"],
+            ["動詞・現場指示", "片付ける", "かたづける", "Merapikan", "A"],
+            ["動詞・現場指示", "運ぶ", "はこぶ", "Mengangkut", "A"],
+            ["動詞・現場指示", "手前", "てまえ", "Sisi dekat", "A"],
+            ["動詞・現場指示", "奥", "おく", "Sisi dalam / jauh", "A"],
+            ["動詞・現場指示", "水平", "すいへい", "Horizontal", "A"],
+            ["動詞・現場指示", "垂直", "すいちょく", "Vertikal", "A"],
+            ["動詞・現場指示", "以上", "いじょう", "Minimal / sekurang-kurangnya", "A"],
+            ["動詞・現場指示", "未満", "みまん", "Kurang dari", "A"],
+            ["動詞・現場指示", "投入する", "とうにゅうする", "Memasukkan bahan", "A"],
+            ["動詞・現場指示", "締め固める", "しめかためる", "Memadatkan", "A"],
+            ["動詞・現場指示", "均す", "ならす", "Meratakan", "A"],
+            ["動詞・現場指示", "塗る", "ぬる", "Mengoleskan", "A"],
+            ["動詞・現場指示", "湿っている", "しめっている", "Lembap", "A"],
+            ["動詞・現場指示", "粘る", "ねばる", "Lengket / kental", "A"],
+            ["動詞・現場指示", "こぼれる", "こぼれる", "Tumpah", "A"],
+
+            // Kategori: 安全・作業指示文
+            ["安全・作業指示文", "すぐに止めてください", "すぐにとめてください", "Segera hentikan.", "A"],
+            ["安全・作業指示文", "保護メガネを着用してください", "ほごめがねをちゃくようしてください", "Kenakan kacamata pelindung.", "A"],
+            ["安全・作業指示文", "安全カバーを閉めてください", "あんぜんかばーをしめてください", "Tutup pelindung mesin.", "A"],
+            ["安全・作業指示文", "安全装置を無効にしないでください", "あんぜんそうちをむこうにしないでください", "Jangan menonaktifkan perangkat pengaman.", "A"],
+            ["安全・作業指示文", "異常があれば作業を中止してください", "いじょうがあればさぎょうをちゅうししてください", "Hentikan pekerjaan jika ada kondisi abnormal.", "A"],
+            ["安全・作業指示文", "責任者に報告してください", "せきにんしゃにほうこくしてください", "Laporkan kepada penanggung jawab.", "A"],
+            ["安全・作業指示文", "寸法が公差外です", "すんぼうがこうさがいです", "Dimensinya di luar toleransi.", "A"],
+            ["安全・作業指示文", "ミキサーの中に手を入れないでください", "みきさーのなかにてをいれないでください", "Jangan memasukkan tangan ke dalam mixer.", "A"],
+            ["安全・作業指示文", "清掃前に電源を遮断してください", "せいそうまえにでんげんをしゃだんしてください", "Putuskan sumber daya sebelum membersihkan.", "A"],
+            ["安全・作業指示文", "吊り荷の下に入らないでください", "つりにのしたにはいらないでください", "Jangan berada di bawah beban yang tergantung.", "A"],
+            ["安全・作業指示文", "配合表を確認してください", "はいごうひょうをかくにんしてください", "Periksa tabel komposisi campuran.", "A"],
+            ["安全・作業指示文", "勝手に水を足さないでください", "かってにみずをたさないでください", "Jangan menambah air tanpa izin.", "A"],
+            ["安全・作業指示文", "許可なく脱型しないでください", "きょかなくだっけいしないでください", "Jangan melepaskan cetakan tanpa izin.", "A"],
+            ["安全・作業指示文", "製品にひび割れがあります", "せいひんにひびわれがあります", "Ada retakan pada produk.", "A"],
+            ["安全・作業指示文", "作業場所を清掃してください", "さぎょうばしょをせいそうしてください", "Bersihkan tempat kerja.", "A"]
+        ];
+
+        const vocabData = rawData.map((item, idx) => ({
+            id: idx + 1,
+            category: item[0],
+            kanji: item[1],
+            reading: item[2],
+            meaning: item[3],
+            level: item[4]
+        }));
+
+        // 3. LOCAL STORAGE & STATE
+        const STORAGE_KEY = 'kotoba_beton_mortar_v1';
+        let progress = {
+            masteredIds: [],   // array of vocab IDs answered correctly at least once
+            wrongIds: [],      // array of vocab IDs currently needing review
+            bestStreak: 0,
+            settings: {
+                direction: 'jp-id',
+                mode: 'endless',
+                showFurigana: true,
+                autoNext: false
+            }
+        };
+
+        // Active Quiz State
+        let quizState = {
+            category: 'ALL',
+            pool: [],          // full pool of words for this category
+            queue: [],         // current shuffled queue
+            currentIndex: 0,   // index in queue (for session mode)
+            currentWord: null,
+            options: [],
+            answered: false,
+            peeked: false,
+            correctCount: 0,
+            wrongCount: 0,
+            streak: 0,
+            sessionWrongWords: [],
+            autoNextTimer: null
+        };
+
+        // Load Progress safely
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    progress = {
+                        ...progress,
+                        ...parsed,
+                        settings: { ...progress.settings, ...(parsed.settings || {}) }
+                    };
+                }
+            } catch (e) {
+                console.warn('Gagal memuat localStorage:', e);
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+            } catch (e) {
+                console.warn('Gagal menyimpan localStorage:', e);
+            }
+        }
+
+        function saveSettings() {
+            progress.settings.direction = document.getElementById('setting-direction').value;
+            progress.settings.mode = document.getElementById('setting-mode').value;
+            progress.settings.showFurigana = document.getElementById('setting-furigana').checked;
+            progress.settings.autoNext = document.getElementById('setting-autonext').checked;
+            saveProgress();
+        }
+
+        // Utility: Fisher-Yates Shuffle
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Toast Helper
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2200);
+        }
+
+        // 4. HOME SCREEN RENDERING
+        function renderHome() {
+            // Sync settings UI
+            document.getElementById('setting-direction').value = progress.settings.direction;
+            document.getElementById('setting-mode').value = progress.settings.mode;
+            document.getElementById('setting-furigana').checked = progress.settings.showFurigana;
+            document.getElementById('setting-autonext').checked = progress.settings.autoNext;
+
+            // Global Stats
+            const total = vocabData.length;
+            const mastered = progress.masteredIds.length;
+            document.getElementById('global-total').textContent = total;
+            document.getElementById('global-mastered').textContent = mastered;
+            document.getElementById('global-best-streak').textContent = progress.bestStreak;
+            document.getElementById('mobile-total').textContent = total;
+            document.getElementById('mobile-mastered').textContent = mastered;
+            document.getElementById('mobile-best-streak').textContent = progress.bestStreak;
+
+            // Wrong Review Button
+            const wrongCount = progress.wrongIds.length;
+            document.getElementById('wrong-count-badge').textContent = wrongCount;
+            const btnWrong = document.getElementById('btn-review-wrong');
+            if (wrongCount === 0) {
+                btnWrong.disabled = true;
+                document.getElementById('wrong-count-desc').innerHTML = 'Belum ada soal salah. Pertahankan!';
+            } else {
+                btnWrong.disabled = false;
+                document.getElementById('wrong-count-desc').innerHTML = `Ada <strong class="text-rose-600">${wrongCount}</strong> kotoba yang perlu diulang.`;
+            }
+
+            // Render 11 Category Cards
+            const grid = document.getElementById('category-grid');
+            grid.innerHTML = categoryMeta.map(cat => {
+                const words = vocabData.filter(w => w.category === cat.id);
+                const masteredInCat = words.filter(w => progress.masteredIds.includes(w.id)).length;
+                const pct = words.length ? Math.round((masteredInCat / words.length) * 100) : 0;
+
+                return `
+                    <button onclick="startQuiz('${cat.id}')" class="group bg-white hover:bg-slate-50 border border-slate-200 hover:border-slatebrand-400 rounded-2xl p-4 text-left shadow-sm hover:shadow transition-all duration-150 flex flex-col justify-between gap-3 active:scale-[0.98]">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="w-10 h-10 rounded-xl border ${cat.color} flex items-center justify-center shrink-0">
+                                <i class="fa-solid ${cat.icon}"></i>
+                            </div>
+                            <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">${words.length} kata</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-slatebrand-900 font-jp text-base group-hover:text-slatebrand-700 transition-colors">${cat.id}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${cat.label}</p>
+                        </div>
+                        <div class="space-y-1.5 pt-1">
+                            <div class="flex items-center justify-between text-[11px] font-medium">
+                                <span class="text-slate-500">Dikuasai: <strong class="text-emerald-700">${masteredInCat}/${words.length}</strong></span>
+                                <span class="text-slatebrand-700 font-bold">${pct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: ${pct}%;"></div>
+                            </div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        // View Switcher
+        function showView(viewId) {
+            ['view-home', 'view-quiz', 'view-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+
+            const homeHeader = document.getElementById('home-header');
+            if (viewId === 'view-home') {
+                homeHeader.classList.remove('hidden');
+                renderHome();
+            } else {
+                homeHeader.classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            clearTimeout(quizState.autoNextTimer);
+            showView('view-home');
+        }
+
+        // 5. QUIZ LOGIC
+        function startQuiz(category) {
+            clearTimeout(quizState.autoNextTimer);
+            let pool = [];
+
+            if (category === 'ALL') {
+                pool = [...vocabData];
+            } else if (category === 'WRONG') {
+                pool = vocabData.filter(w => progress.wrongIds.includes(w.id));
+                if (pool.length === 0) {
+                    showToast('Tidak ada daftar soal yang salah saat ini.');
+                    return;
+                }
+            } else {
+                pool = vocabData.filter(w => w.category === category);
+            }
+
+            const mode = progress.settings.mode;
+            let queue = shuffle(pool);
+            if (mode === '10' && queue.length > 10) queue = queue.slice(0, 10);
+            if (mode === '20' && queue.length > 20) queue = queue.slice(0, 20);
+
+            quizState = {
+                category,
+                pool,
+                queue,
+                currentIndex: 0,
+                currentWord: null,
+                options: [],
+                answered: false,
+                peeked: false,
+                correctCount: 0,
+                wrongCount: 0,
+                streak: 0,
+                sessionWrongWords: [],
+                autoNextTimer: null
+            };
+
+            // Update Header Title
+            const titleEl = document.getElementById('quiz-category-title');
+            if (category === 'ALL') titleEl.textContent = 'Semua Kategori (Acak)';
+            else if (category === 'WRONG') titleEl.textContent = 'Latih Soal yang Salah';
+            else titleEl.textContent = category;
+
+            const modeLabels = {
+                endless: 'Mode Ulangi Terus (Endless)',
+                '10': 'Sesi 10 Soal',
+                '20': 'Sesi 20 Soal',
+                all: `Sesi ${pool.length} Soal`
+            };
+            document.getElementById('quiz-mode-subtitle').textContent = modeLabels[mode] || 'Mode Kuis';
+
+            updateFuriganaButtonUI();
+            showView('view-quiz');
+            loadQuestion();
+        }
+
+        function retryCurrentCategory() {
+            startQuiz(quizState.category);
+        }
+
+        function updateFuriganaButtonUI() {
+            const btn = document.getElementById('btn-toggle-furigana');
+            if (progress.settings.showFurigana) {
+                btn.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition bg-slatebrand-700 text-white border-slatebrand-700";
+            } else {
+                btn.className = "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition bg-white text-slate-600 border-slate-200 hover:bg-slate-50";
+            }
+        }
+
+        function toggleFuriganaInQuiz() {
+            progress.settings.showFurigana = !progress.settings.showFurigana;
+            saveProgress();
+            updateFuriganaButtonUI();
+            applyFuriganaVisibility();
+        }
+
+        function peekReading() {
+            quizState.peeked = true;
+            applyFuriganaVisibility();
+            if (quizState.currentWord && progress.settings.direction === 'id-jp') {
+                showToast(`Cara baca: ${quizState.currentWord.reading}`);
+            }
+        }
+
+        function applyFuriganaVisibility() {
+            const furiganaEl = document.getElementById('q-furigana');
+            if (!quizState.currentWord) return;
+
+            const isJPtoID = progress.settings.direction === 'jp-id';
+            if (!isJPtoID) {
+                furiganaEl.textContent = '';
+                furiganaEl.classList.add('opacity-0');
+                return;
+            }
+
+            if (progress.settings.showFurigana || quizState.peeked || quizState.answered) {
+                furiganaEl.textContent = quizState.currentWord.reading;
+                furiganaEl.classList.remove('opacity-0');
+            } else {
+                furiganaEl.textContent = quizState.currentWord.reading;
+                furiganaEl.classList.add('opacity-0');
+            }
+        }
+
+        function generateDistractors(targetWord) {
+            // Prioritize distractors from the SAME category for better learning quality
+            let sameCat = vocabData.filter(w => w.category === targetWord.category && w.id !== targetWord.id);
+            let otherCat = vocabData.filter(w => w.category !== targetWord.category && w.id !== targetWord.id);
+
+            let candidates = [...shuffle(sameCat), ...shuffle(otherCat)];
+            const chosen = [];
+            const usedTexts = new Set([
+                progress.settings.direction === 'jp-id' ? targetWord.meaning : targetWord.kanji
+            ]);
+
+            for (const cand of candidates) {
+                const label = progress.settings.direction === 'jp-id' ? cand.meaning : cand.kanji;
+                if (!usedTexts.has(label)) {
+                    usedTexts.add(label);
+                    chosen.push(cand);
+                }
+                if (chosen.length === 3) break;
+            }
+            return chosen;
+        }
+
+        function loadQuestion() {
+            clearTimeout(quizState.autoNextTimer);
+            const isEndless = progress.settings.mode === 'endless';
+
+            // If endless and finished queue, reshuffle and loop!
+            if (isEndless && quizState.currentIndex >= quizState.queue.length) {
+                quizState.queue = shuffle(quizState.pool);
+                quizState.currentIndex = 0;
+                showToast('Putaran selesai! Mengacak ulang soal...');
+            }
+
+            // If session mode and finished queue, show results
+            if (!isEndless && quizState.currentIndex >= quizState.queue.length) {
+                showResults();
+                return;
+            }
+
+            const word = quizState.queue[quizState.currentIndex];
+            quizState.currentWord = word;
+            quizState.answered = false;
+            quizState.peeked = false;
+
+            // Update Score & Progress Header
+            document.getElementById('score-correct').textContent = quizState.correctCount;
+            document.getElementById('score-wrong').textContent = quizState.wrongCount;
+            document.getElementById('score-streak').textContent = quizState.streak;
+
+            const totalInQueue = quizState.queue.length;
+            if (isEndless) {
+                document.getElementById('quiz-progress-text').textContent = `Dijawab: ${quizState.correctCount + quizState.wrongCount} (Loop)`;
+                const loopPct = ((quizState.currentIndex + 1) / totalInQueue) * 100;
+                document.getElementById('quiz-progress-bar').style.width = `${loopPct}%`;
+            } else {
+                document.getElementById('quiz-progress-text').textContent = `Soal ${quizState.currentIndex + 1} / ${totalInQueue}`;
+                const pct = ((quizState.currentIndex) / totalInQueue) * 100;
+                document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+            }
+
+            // Update Card
+            const card = document.getElementById('question-card');
+            card.classList.remove('animate-card');
+            void card.offsetWidth; // trigger reflow
+            card.classList.add('animate-card');
+
+            document.getElementById('q-badge-category').textContent = word.category;
+            document.getElementById('q-badge-level').textContent = `Level ${word.level}`;
+            document.getElementById('q-badge-direction').textContent = progress.settings.direction === 'jp-id' ? 'JP → ID' : 'ID → JP';
+
+            const mainTextEl = document.getElementById('q-main-text');
+            if (progress.settings.direction === 'jp-id') {
+                mainTextEl.textContent = word.kanji;
+                mainTextEl.className = "text-3xl sm:text-4xl font-bold text-slate-900 font-jp leading-snug break-words";
+                document.getElementById('btn-peek-reading').classList.remove('hidden');
+            } else {
+                mainTextEl.textContent = word.meaning;
+                mainTextEl.className = "text-2xl sm:text-3xl font-bold text-slate-900 leading-snug break-words";
+                document.getElementById('btn-peek-reading').classList.add('hidden');
+            }
+            applyFuriganaVisibility();
+
+            // Generate 4 Options
+            const distractors = generateDistractors(word);
+            quizState.options = shuffle([word, ...distractors]);
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const container = document.getElementById('options-container');
+            container.innerHTML = quizState.options.map((opt, idx) => {
+                const isJPtoID = progress.settings.direction === 'jp-id';
+                const displayPrimary = isJPtoID ? opt.meaning : opt.kanji;
+                const displaySub = (!isJPtoID && progress.settings.showFurigana) ? opt.reading : '';
+
+                return `
+                    <button id="opt-btn-${idx}" onclick="selectOption(${idx})" class="group relative bg-white hover:bg-slatebrand-50 border-2 border-slate-200 hover:border-slatebrand-400 rounded-2xl p-4 text-left shadow-sm transition-all duration-150 flex items-center gap-3.5 active:scale-[0.98]">
+                        <span id="opt-letter-${idx}" class="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-slatebrand-200 text-slate-600 group-hover:text-slatebrand-800 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+                            ${letters[idx]}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="font-semibold text-slate-800 text-sm sm:text-base leading-snug ${isJPtoID ? '' : 'font-jp'}">${displayPrimary}</div>
+                            ${displaySub ? `<div class="text-xs text-slate-500 font-jp mt-0.5">${displaySub}</div>` : ''}
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // Hide feedback box
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        function selectOption(index) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+
+            const selectedWord = quizState.options[index];
+            const targetWord = quizState.currentWord;
+            const isCorrect = selectedWord.id === targetWord.id;
+
+            // Reveal furigana after answering
+            applyFuriganaVisibility();
+
+            // Highlight buttons
+            quizState.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                const badge = document.getElementById(`opt-letter-${idx}`);
+                btn.disabled = true;
+
+                if (opt.id === targetWord.id) {
+                    btn.className = "relative bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 text-left shadow-sm flex items-center gap-3.5 transition-all";
+                    badge.className = "w-8 h-8 rounded-xl bg-emerald-500 text-white font-bold text-sm flex items-center justify-center shrink-0";
+                    badge.innerHTML = '<i class="fa-solid fa-check"></i>';
+                } else if (idx === index && !isCorrect) {
+                    btn.className = "relative bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 text-left shadow-sm flex items-center gap-3.5 transition-all animate-wrong";
+                    badge.className = "w-8 h-8 rounded-xl bg-rose-500 text-white font-bold text-sm flex items-center justify-center shrink-0";
+                    badge.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                } else {
+                    btn.className = "relative bg-slate-50 border-2 border-slate-200 opacity-50 rounded-2xl p-4 text-left flex items-center gap-3.5";
+                }
+            });
+
+            // Update Progress & Score
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDetail = document.getElementById('feedback-detail');
+
+            if (isCorrect) {
+                quizState.correctCount++;
+                quizState.streak++;
+                if (quizState.streak > progress.bestStreak) {
+                    progress.bestStreak = quizState.streak;
+                }
+                if (!progress.masteredIds.includes(targetWord.id)) {
+                    progress.masteredIds.push(targetWord.id);
+                }
+                // Remove from wrong list if answered correctly in review mode or generally
+                if (quizState.category === 'WRONG') {
+                    progress.wrongIds = progress.wrongIds.filter(id => id !== targetWord.id);
+                }
+
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 border border-emerald-200 bg-emerald-50/80 transition-all animate-card animate-correct";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> <span class="text-emerald-800">Benar! Mantap!</span>`;
+            } else {
+                quizState.wrongCount++;
+                quizState.streak = 0;
+                if (!progress.wrongIds.includes(targetWord.id)) {
+                    progress.wrongIds.push(targetWord.id);
+                }
+                if (!quizState.sessionWrongWords.some(w => w.id === targetWord.id)) {
+                    quizState.sessionWrongWords.push(targetWord);
+                }
+
+                feedbackBox.className = "rounded-2xl p-4 sm:p-5 border border-rose-200 bg-rose-50/80 transition-all animate-card";
+                feedbackTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-rose-600"></i> <span class="text-rose-800">Kurang Tepat!</span>`;
+            }
+
+            feedbackDetail.innerHTML = `<strong>${targetWord.kanji}</strong> <span class="text-slate-500">(${targetWord.reading})</span> = <span class="font-semibold text-slate-900">${targetWord.meaning}</span>`;
+            feedbackBox.classList.remove('hidden');
+
+            // Update header counters
+            document.getElementById('score-correct').textContent = quizState.correctCount;
+            document.getElementById('score-wrong').textContent = quizState.wrongCount;
+            document.getElementById('score-streak').textContent = quizState.streak;
+            saveProgress();
+
+            // Auto-next if enabled and answer is correct
+            if (isCorrect && progress.settings.autoNext) {
+                quizState.autoNextTimer = setTimeout(() => {
+                    nextQuestion();
+                }, 900);
+            }
+        }
+
+        function nextQuestion() {
+            clearTimeout(quizState.autoNextTimer);
+            quizState.currentIndex++;
+            loadQuestion();
+        }
+
+        // 6. AUDIO (Web Speech API ja-JP)
+        function speakCurrentWord() {
+            if (!quizState.currentWord) return;
+            if (!('speechSynthesis' in window)) {
+                showToast('Browser Anda tidak mendukung fitur suara (Text-to-Speech).');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(quizState.currentWord.kanji);
+            utterance.lang = 'ja-JP';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // 7. RESULTS SCREEN
+        function showResults() {
+            const totalAnswered = quizState.correctCount + quizState.wrongCount;
+            const accuracy = totalAnswered > 0 ? Math.round((quizState.correctCount / totalAnswered) * 100) : 0;
+
+            document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+            document.getElementById('res-correct').textContent = quizState.correctCount;
+            document.getElementById('res-wrong').textContent = quizState.wrongCount;
+
+            const iconWrap = document.getElementById('result-icon-wrap');
+            const subtitle = document.getElementById('result-subtitle');
+            if (accuracy >= 80) {
+                iconWrap.className = "w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl";
+                iconWrap.innerHTML = '<i class="fa-solid fa-trophy"></i>';
+                subtitle.textContent = 'Luar biasa! Pemahaman kotoba Anda sangat baik.';
+            } else if (accuracy >= 50) {
+                iconWrap.className = "w-20 h-20 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-3xl";
+                iconWrap.innerHTML = '<i class="fa-solid fa-thumbs-up"></i>';
+                subtitle.textContent = 'Bagus! Ulangi sedikit lagi agar makin hafal.';
+            } else {
+                iconWrap.className = "w-20 h-20 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-3xl";
+                iconWrap.innerHTML = '<i class="fa-solid fa-book-open"></i>';
+                subtitle.textContent = 'Tetap semangat! Coba latih kembali kotoba yang salah.';
+            }
+
+            // Show/hide Review Wrong button
+            const btnWrong = document.getElementById('btn-result-wrong');
+            if (progress.wrongIds.length === 0) {
+                btnWrong.classList.add('hidden');
+            } else {
+                btnWrong.classList.remove('hidden');
+            }
+
+            // Render wrong words list from this session
+            const wrongSection = document.getElementById('result-wrong-section');
+            const wrongList = document.getElementById('result-wrong-list');
+            if (quizState.sessionWrongWords.length === 0) {
+                wrongSection.classList.add('hidden');
+            } else {
+                wrongSection.classList.remove('hidden');
+                wrongList.innerHTML = quizState.sessionWrongWords.map(w => `
+                    <div class="py-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="font-bold text-slate-900 font-jp text-base">${w.kanji} <span class="text-xs font-normal text-slate-500">(${w.reading})</span></p>
+                            <p class="text-sm text-slate-600">${w.meaning}</p>
+                        </div>
+                        <span class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-jp shrink-0">${w.category}</span>
+                    </div>
+                `).join('');
+            }
+
+            showView('view-result');
+        }
+
+        // 8. MODALS (Exit & Reset)
+        function confirmExitQuiz() {
+            const totalAnswered = quizState.correctCount + quizState.wrongCount;
+            if (totalAnswered === 0) {
+                goHome();
+                return;
+            }
+            document.getElementById('exit-answered-count').textContent = totalAnswered;
+            document.getElementById('exit-modal').classList.remove('hidden');
+        }
+
+        function closeExitModal() {
+            document.getElementById('exit-modal').classList.add('hidden');
+        }
+
+        function openResetModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetProgress() {
+            progress.masteredIds = [];
+            progress.wrongIds = [];
+            progress.bestStreak = 0;
+            saveProgress();
+            closeResetModal();
+            renderHome();
+            showToast('Semua progres berhasil direset.');
+        }
+
+        // 9. KEYBOARD SHORTCUTS
+        document.addEventListener('keydown', (e) => {
+            const quizVisible = !document.getElementById('view-quiz').classList.contains('hidden');
+            if (!quizVisible) return;
+
+            const key = e.key.toLowerCase();
+            if (!quizState.answered) {
+                if (['1', 'a'].includes(key)) selectOption(0);
+                else if (['2', 'b'].includes(key)) selectOption(1);
+                else if (['3', 'c'].includes(key)) selectOption(2);
+                else if (['4', 'd'].includes(key)) selectOption(3);
+            } else if (key === 'enter' || key === ' ') {
+                e.preventDefault();
+                nextQuestion();
+            }
+
+            if (key === 's') speakCurrentWord();
+            if (key === 'h') toggleFuriganaInQuiz();
+        });
+
+        // 10. INITIALIZE APP
+        window.addEventListener('DOMContentLoaded', () => {
+            loadProgress();
+            renderHome();
+        });
+    </script>
+</body>
+</html>
